@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Болтальня Wrapped 2026</title>
+<meta name="claude:search" content="Итоги года Telegram-чата в стиле Spotify Wrapped. Человек вводит своё имя из чата и листает яркие слайды со своей статистикой: сообщения, время активности, любимые слова, реакции и титулы. Есть страница с топами всего чата.">
+<meta name="description" content="Итоги года чата Болтальня: введи своё имя и получи личный Wrapped">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+<style>
+:root{--bg:#0b0b0f;--fg:#fff;--muted:rgba(255,255,255,.7);--card:rgba(255,255,255,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+.hidden{display:none!important}
+
+/* landing */
+#home{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px 48px;
+  background:radial-gradient(1200px 600px at 10% -10%,#1ed76055,transparent 60%),radial-gradient(900px 600px at 110% 110%,#ff3d7f55,transparent 60%),var(--bg)}
+.logo{font-size:15px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+h1.big{font-size:clamp(44px,11vw,96px);line-height:.95;font-weight:900;text-align:center;letter-spacing:-.03em}
+h1.big span{background:linear-gradient(90deg,#1ed760,#7cf6ff,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:18px 0 28px;text-align:center;max-width:460px;line-height:1.45}
+.search{position:relative;width:min(440px,100%)}
+.search input{width:100%;padding:18px 22px;border-radius:999px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:18px;outline:none}
+.search input:focus{border-color:#1ed760}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#18181f;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px #000a;z-index:5;max-height:320px;overflow-y:auto}
+.sugg button{display:flex;justify-content:space-between;width:100%;padding:13px 20px;background:none;border:0;text-align:left;cursor:pointer;font-size:16px}
+.sugg button:hover,.sugg button.on{background:rgba(255,255,255,.08)}
+.sugg small{color:var(--muted)}
+.btn{display:inline-block;margin-top:18px;padding:15px 30px;border-radius:999px;border:0;background:#1ed760;color:#000;font-weight:800;font-size:16px;cursor:pointer}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.3)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:30px;max-width:640px}
+.chip{padding:8px 14px;border-radius:999px;background:var(--card);font-size:14px;cursor:pointer;border:0}
+.chip:hover{background:rgba(255,255,255,.2)}
+.home-stats{display:flex;gap:28px;margin-top:36px;flex-wrap:wrap;justify-content:center}
+.home-stats div{text-align:center}.home-stats b{display:block;font-size:30px;font-weight:900}.home-stats span{color:var(--muted);font-size:13px}
+.err{color:#ff7a9a;margin-top:10px;min-height:1.2em}
+
+/* story */
+#story{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#000}
+.frame{position:relative;width:100%;height:100%;max-width:480px;max-height:900px;overflow:hidden;border-radius:0}
+@media (min-width:600px){.frame{height:min(92vh,860px);border-radius:22px;box-shadow:0 30px 80px #000}}
+.bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:10}
+.bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.bars i.done b{width:100%}
+.bars i.cur b{animation:fill var(--dur,8s) linear forwards}
+.paused .bars i.cur b{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+.close{position:absolute;top:24px;right:14px;z-index:11;background:none;border:0;font-size:28px;cursor:pointer;opacity:.85;padding:6px}
+.slide{position:absolute;inset:0;padding:64px 26px 40px;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+.slide.on{opacity:1;pointer-events:auto}
+.slide.on .a{animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+.slide.on .a:nth-child(2){animation-delay:.12s}.slide.on .a:nth-child(3){animation-delay:.24s}.slide.on .a:nth-child(4){animation-delay:.36s}.slide.on .a:nth-child(5){animation-delay:.48s}.slide.on .a:nth-child(6){animation-delay:.6s}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.tapzone{position:absolute;top:0;bottom:0;width:35%;z-index:5}.tapzone.l{left:0}.tapzone.r{right:0;width:65%}
+.slide .content{position:relative;z-index:6;pointer-events:none}
+.slide .content .click{pointer-events:auto}
+.kicker{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;opacity:.85;margin-bottom:12px}
+.huge{font-size:clamp(64px,22vw,120px);font-weight:900;line-height:.9;letter-spacing:-.04em}
+.h2{font-size:clamp(30px,8.5vw,44px);font-weight:900;line-height:1.05;letter-spacing:-.02em}
+.p{font-size:18px;line-height:1.4;margin-top:14px;opacity:.92}
+.list{margin-top:20px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:14px;font-size:20px;font-weight:700}
+.row .n{width:30px;font-size:15px;opacity:.7}.row .v{margin-left:auto;font-size:15px;opacity:.75;font-weight:600}
+.hours{display:flex;align-items:flex-end;gap:3px;height:130px;margin-top:22px}
+.hours i{flex:1;background:rgba(255,255,255,.35);border-radius:3px 3px 0 0;min-height:2px}
+.hours i.max{background:#fff}
+.axis{display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:6px}
+.quote{margin-top:18px;padding:18px 20px;border-radius:18px;background:rgba(0,0,0,.25);font-size:17px;line-height:1.4;max-height:42vh;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.quote small{display:block;margin-top:10px;opacity:.7;font-size:13px}
+.badge{margin-top:12px;padding:16px 18px;border-radius:18px;background:rgba(0,0,0,.25)}
+.badge b{font-size:22px;display:block}.badge span{opacity:.8;font-size:15px}
+.badge.crown{background:rgba(255,255,255,.92);color:#111}
+.emoji-row{font-size:54px;margin-top:16px;letter-spacing:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.grid2 div{background:rgba(0,0,0,.22);border-radius:16px;padding:14px}
+.grid2 b{display:block;font-size:30px;font-weight:900}.grid2 span{font-size:13px;opacity:.85}
+.summary{background:#121212;border-radius:20px;padding:22px;margin-top:6px}
+.summary .top{display:flex;align-items:center;gap:14px}
+.ava{width:62px;height:62px;border-radius:14px;display:grid;place-items:center;font-size:30px;font-weight:900;color:#000}
+.summary .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.summary h4{font-size:12px;text-transform:uppercase;letter-spacing:.1em;opacity:.6;margin-bottom:6px}
+.summary .cols div{font-size:15px;font-weight:700;line-height:1.35}
+.end-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.end-btns .btn{margin-top:0;padding:12px 20px;font-size:15px}
+
+/* leaderboards */
+#tops{min-height:100%;padding:30px 18px 60px;max-width:760px;margin:0 auto}
+#tops h2{font-size:40px;font-weight:900;margin:10px 0 6px}
+.lb{background:#16161c;border-radius:20px;padding:20px;margin-top:16px}
+.lb h3{font-size:22px}.lb p{color:var(--muted);font-size:14px;margin:4px 0 12px}
+.lb ol{list-style:none}.lb li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid rgba(255,255,255,.07);font-size:15px}
+.lb li:first-child{font-weight:800;color:#1ed760;border-top:0}
+.lb li span{color:var(--muted);font-weight:400}
+.back{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px}
+.hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;opacity:.55;z-index:6}
+</style>
+</head>
+<body>
+
+<section id="home">
+  <div class="logo">Болтальня · итоги 2026</div>
+  <h1 class="big">Твой год<br><span>в чате</span></h1>
+  <p class="sub">Сколько ты написал, во сколько не спал, кому отвечал чаще всех и какой титул получил. Введи своё имя, как оно подписано в чате.</p>
+  <div class="search">
+    <input id="q" autocomplete="off" placeholder="Например, Артемий" aria-label="Имя в чате">
+    <div class="sugg hidden" id="sugg"></div>
+  </div>
+  <div class="err" id="err"></div>
+  <div><button class="btn" id="go">Показать мой Wrapped</button> <button class="btn ghost" id="toTops">Топы чата</button></div>
+  <div class="home-stats" id="homeStats"></div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<section id="tops" class="hidden"></section>
+
+<div id="story" class="hidden">
+  <div class="frame" id="frame">
+    <div class="bars" id="bars"></div>
+    <button class="close" id="close" aria-label="Закрыть">✕</button>
+    <div id="slides"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const W = window.WRAPPED, C = W.chat, PEOPLE = W.people;
+const ALIASES = window.ALIASES || {}; // optional {"@username": "Имя"} from aliases.js
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => Number(n).toLocaleString('ru-RU');
+const norm = s => String(s).toLowerCase().replace(/^@/, '').replace(/ё/g, 'е').trim();
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD = ['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
+const dateRu = iso => { const d = new Date(iso); return `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const m = n % 10; return n > 10 && n < 20 ? c : m > 1 && m < 5 ? b : m === 1 ? a : c; };
+const KIND = {sticker:'стикер', voice_message:'голосовое', video_message:'кружочек', animation:'гифка', video_file:'видео', photo:'фото', audio_file:'аудио'};
+const GRADS = [
+  ['#1ed760','#0f5132'],['#ff5fa2','#5b1fa6'],['#ffb547','#d6336c'],['#4f7cff','#10194d'],['#9b5cff','#2b0f5c'],
+  ['#ff6b3d','#6a1010'],['#22d3c5','#0b3d5c'],['#f7e04b','#b3501a'],['#ff4d6d','#2d0a3d'],['#7cf6ff','#3a2bd1'],['#a3e635','#14532d'],['#e879f9','#4a044e']
+];
+
+/* ---------- home ---------- */
+function home() {
+  $('#homeStats').innerHTML = `
+    <div><b>${fmt(C.msgs)}</b><span>сообщений</span></div>
+    <div><b>${C.participants}</b><span>участников</span></div>
+    <div><b>${fmt(C.peak_day.msgs)}</b><span>сообщений ${dateRu(C.peak_day.date)}</span></div>`;
+  $('#chips').innerHTML = PEOPLE.slice(0, 24).map(p => `<button class="chip" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('');
+}
+function find(q) {
+  const n = norm(q);
+  if (!n) return [];
+  if (ALIASES['@' + n]) q = ALIASES['@' + n];
+  const nn = norm(q);
+  const exact = PEOPLE.filter(p => norm(p.name) === nn);
+  if (exact.length) return exact;
+  return PEOPLE.filter(p => norm(p.name).includes(nn));
+}
+let suggIdx = -1;
+function renderSugg() {
+  const q = $('#q').value;
+  const list = q.trim() ? find(q).slice(0, 8) : [];
+  const box = $('#sugg');
+  box.classList.toggle('hidden', !list.length);
+  box.innerHTML = list.map((p, i) => `<button data-id="${esc(p.id)}" class="${i === suggIdx ? 'on' : ''}">${esc(p.name)} <small>${fmt(p.msgs)} сообщ.</small></button>`).join('');
+}
+$('#q').addEventListener('input', () => { suggIdx = -1; $('#err').textContent = ''; renderSugg(); });
+$('#q').addEventListener('keydown', e => {
+  const items = [...$('#sugg').querySelectorAll('button')];
+  if (e.key === 'ArrowDown') { suggIdx = Math.min(items.length - 1, suggIdx + 1); renderSugg(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { suggIdx = Math.max(0, suggIdx - 1); renderSugg(); e.preventDefault(); }
+  else if (e.key === 'Enter') { if (items[suggIdx]) open(items[suggIdx].dataset.id); else submit(); }
+});
+$('#sugg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.id); });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) open(b.dataset.id); });
+$('#go').onclick = submit;
+$('#toTops').onclick = () => { location.hash = 'tops'; };
+function submit() {
+  const r = find($('#q').value);
+  if (r.length === 1) open(r[0].id);
+  else if (r.length > 1) { renderSugg(); $('#err').textContent = 'Нашлось несколько человек, выбери из списка'; }
+  else $('#err').textContent = 'Такого имени нет. Попробуй начало имени или выбери ниже.';
+}
+function open(id) { location.hash = id; }
+
+/* ---------- tops ---------- */
+function tops() {
+  $('#tops').innerHTML = `<button class="back" onclick="location.hash=''">← назад</button>
+    <h2>Топы чата 2026</h2><p style="color:var(--muted)">Титул получает первый в рейтинге, но не больше ${3} титулов в одни руки.</p>` +
+    C.leaderboards.map(l => `<div class="lb"><h3>${esc(l.title)}: ${esc(l.holder)}</h3><p>${esc(l.desc)}</p><ol>${
+      l.top.map(([n, v]) => `<li>${esc(n)} <span>${esc(v)}</span></li>`).join('')}</ol></div>`).join('');
+}
+
+/* ---------- story ---------- */
+let cur = 0, slides = [], timer = null, paused = false;
+const DUR = 9000;
+
+function buildSlides(p) {
+  const S = [];
+  const share = (100 * p.msgs / C.msgs);
+  const hMax = Math.max(...p.hours), favH = p.hours.indexOf(hMax);
+  const wMax = Math.max(...p.weekdays), favW = p.weekdays.indexOf(wMax);
+  const n = C.participants;
+
+  S.push(`<div class="kicker a">Болтальня Wrapped 2026</div>
+    <div class="h2 a">${esc(p.name)},<br>вот каким был твой год в чате</div>
+    <p class="p a">С ${dateRu(C.from)} ${C.from.slice(0,4)} по ${dateRu(C.to)} ${C.to.slice(0,4)}. Жми справа, чтобы листать.</p>`);
+
+  S.push(`<div class="kicker a">Ты написал</div>
+    <div class="huge a">${fmt(p.msgs)}</div>
+    <div class="h2 a">${plural(p.msgs, 'сообщение', 'сообщения', 'сообщений')}</div>
+    <p class="p a">Это ${share >= 1 ? share.toFixed(1) : share.toFixed(2)}% всего чата и <b>#${p.rank} место из ${n}</b>. ${
+      p.rank === 1 ? 'Без тебя тут было бы тихо.' : p.rank <= 5 ? 'Ты в пятёрке самых громких.' : p.rank <= 15 ? 'Твёрдый середнячок с характером.' : 'Говоришь редко, но метко.'}</p>
+    <p class="p a">${fmt(p.words)} ${plural(p.words, 'слово', 'слова', 'слов')}, в среднем ${p.avg_len} символов на сообщение.</p>`);
+
+  S.push(`<div class="kicker a">Твоё время</div>
+    <div class="h2 a">Чаще всего ты пишешь в ${favH}:00</div>
+    <div class="a"><div class="hours">${p.hours.map(h => `<i class="${h === hMax ? 'max' : ''}" style="height:${Math.max(2, 100 * h / hMax)}%"></i>`).join('')}</div>
+    <div class="axis"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div></div>
+    <p class="p a">Любимый день: <b>${WD[favW]}</b>. ${p.night > p.morning * 2 && p.night > 50 ? `Ночью ты написал ${fmt(p.night)} сообщений. Спать не пробовал?` : p.morning > p.night ? `С утра ты бодрее, чем по ночам: ${fmt(p.morning)} сообщений до 9 утра.` : ''}</p>`);
+
+  S.push(`<div class="kicker a">Самый жаркий день</div>
+    <div class="h2 a">${dateRu(p.peak_day.date)}</div>
+    <div class="huge a" style="font-size:clamp(54px,18vw,96px)">${fmt(p.peak_day.msgs)}</div>
+    <p class="p a">${plural(p.peak_day.msgs, 'сообщение', 'сообщения', 'сообщений')} за один день. Что тогда случилось?</p>
+    <div class="grid2 a"><div><b>${p.active_days}</b><span>${plural(p.active_days, 'день', 'дня', 'дней')} в чате из 365</span></div>
+    <div><b>${p.streak}</b><span>${plural(p.streak, 'день', 'дня', 'дней')} подряд без перерыва</span></div></div>`);
+
+  if (p.top_words.length) S.push(`<div class="kicker a">Твои слова года</div>
+    <div class="h2 a">«${esc(p.top_words[0][0])}»</div>
+    <p class="p a">Ты написал это ${fmt(p.top_words[0][1])} ${plural(p.top_words[0][1], 'раз', 'раза', 'раз')}.</p>
+    <div class="list a">${p.top_words.slice(1, 6).map((w, i) => `<div class="row"><span class="n">${i + 2}</span>${esc(w[0])}<span class="v">${fmt(w[1])}</span></div>`).join('')}</div>`);
+
+  const media = [
+    [p.stickers, 'стикеров'], [p.voice, `голосовых (${p.voice_min} мин)`], [p.circles, 'кружочков'],
+    [p.photos, 'фото'], [p.gifs, 'гифок'], [p.videos, 'видео']
+  ].filter(m => m[0] > 0).slice(0, 4);
+  const emo = p.top_emoji.map(e => e[0]).join('') || (p.top_sticker_emoji[0] || [''])[0];
+  S.push(`<div class="kicker a">Не словами едиными</div>
+    <div class="h2 a">${emo ? 'Твои эмодзи' : 'Эмодзи ты не любишь'}</div>
+    ${emo ? `<div class="emoji-row a">${esc(emo)}</div>` : ''}
+    ${media.length ? `<div class="grid2 a">${media.map(m => `<div><b>${fmt(m[0])}</b><span>${esc(m[1])}</span></div>`).join('')}</div>` : '<p class="p a">И медиа тоже не шлёшь. Минималист.</p>'}`);
+
+  if (p.replies_to.length || p.replied_by.length) {
+    const bff = p.replies_to[0];
+    S.push(`<div class="kicker a">Твои люди</div>
+      <div class="h2 a">${bff ? `Чаще всего ты отвечал ${esc(bff[0])}` : 'Тебе отвечают чаще, чем ты'}</div>
+      ${bff ? `<p class="p a">${fmt(bff[1])} ${plural(bff[1], 'ответ', 'ответа', 'ответов')}. Это уже отношения.</p>` : ''}
+      <div class="list a">${p.replied_by.length ? `<div class="kicker" style="margin:10px 0 0">Тебе отвечали</div>` + p.replied_by.map((r, i) => `<div class="row"><span class="n">${i + 1}</span>${esc(r[0])}<span class="v">${fmt(r[1])}</span></div>`).join('') : ''}</div>
+      ${p.reacted_to.length ? `<p class="p a">Больше всего реакций ты ставил ${esc(p.reacted_to[0][0])}.</p>` : ''}`);
+  }
+
+  if (p.react_recv) {
+    const b = p.best_msg;
+    S.push(`<div class="kicker a">Реакции</div>
+      <div class="h2 a">Ты собрал ${fmt(p.react_recv)} ${plural(p.react_recv, 'реакцию', 'реакции', 'реакций')}</div>
+      <p class="p a">Чаще всего тебе ставили ${esc(p.react_recv_emoji.map(e => e[0] === 'custom' ? '' : e[0]).filter(Boolean).slice(0, 3).join(' ')) || 'кастомные эмодзи'}, а сам ты раздал ${fmt(p.react_given)}.</p>
+      ${b ? `<div class="kicker a" style="margin-top:18px">Твоё лучшее сообщение</div><div class="quote a">${b.text ? esc(b.text) : '[' + (KIND[b.kind] || 'медиа') + ']'}<small>${dateRu(b.date)} · ${b.reactions} ${plural(b.reactions, 'реакция', 'реакции', 'реакций')}</small></div>` : ''}`);
+  }
+
+  S.push(`<div class="kicker a">С чего всё началось</div>
+    <div class="h2 a">Твоё первое сообщение года</div>
+    <div class="quote a">${esc(p.first.text)}<small>${dateRu(p.first.date)}</small></div>
+    ${p.longest && p.longest.len > 150 ? `<p class="p a">А самое длинное было на ${fmt(p.longest.len)} символов. Целое эссе.</p>` : ''}`);
+
+  const crowns = p.crowns.map(c => `<div class="badge crown a"><b>👑 ${esc(c.title)}</b><span>${esc(c.desc)} · ${esc(c.value)}</span></div>`).join('');
+  const own = p.titles.slice(0, p.crowns.length ? 2 : 3).map(t => `<div class="badge a"><b>#${t.place} · ${esc(t.title)}</b><span>${esc(t.value)}</span></div>`).join('');
+  S.push(`<div class="kicker a">Твои титулы</div>
+    <div class="h2 a">${p.crowns.length ? `Ты ${esc(p.crowns[0].title)} года` : `Ты в топе «${esc(p.titles[0].title)}»`}</div>
+    ${crowns}${own}`);
+
+  const top = p.crowns[0] ? '👑 ' + p.crowns[0].title : p.titles[0].title;
+  const g = GRADS[hash(p.id) % GRADS.length];
+  S.push(`<div class="summary a">
+      <div class="top"><div class="ava" style="background:linear-gradient(135deg,${g[0]},${g[1]})">${esc([...p.name][0].toUpperCase())}</div>
+      <div><div style="font-size:22px;font-weight:900">${esc(p.name)}</div><div style="opacity:.7;font-size:14px">Болтальня Wrapped 2026</div></div></div>
+      <div class="cols">
+        <div><h4>Сообщений</h4>${fmt(p.msgs)} · #${p.rank}</div>
+        <div><h4>Титул</h4>${esc(top)}</div>
+        <div><h4>Слово года</h4>${esc(p.top_words[0] ? p.top_words[0][0] : '…')}</div>
+        <div><h4>Время</h4>${favH}:00, ${WD[favW]}</div>
+        <div><h4>Лучший собеседник</h4>${esc(p.replies_to[0] ? p.replies_to[0][0] : '—')}</div>
+        <div><h4>Реакций</h4>${fmt(p.react_recv)}</div>
+      </div></div>
+    <div class="end-btns a click"><button class="btn click" onclick="replay()">Ещё раз</button><button class="btn ghost click" onclick="location.hash='tops'">Топы чата</button><button class="btn ghost click" onclick="location.hash=''">Другой человек</button></div>`);
+  return S;
+}
+function hash(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+
+function show(p) {
+  slides = buildSlides(p);
+  const base = hash(p.id);
+  $('#slides').innerHTML = slides.map((html, i) => {
+    const g = GRADS[(base + i * 5) % GRADS.length];
+    return `<div class="slide" style="background:linear-gradient(160deg,${g[0]},${g[1]})">
+      <div class="tapzone l" onclick="go(-1)"></div><div class="tapzone r" onclick="go(1)"></div>
+      <div class="content">${html}</div>${i === 0 ? '<div class="hint">← назад · вперёд →</div>' : ''}</div>`;
+  }).join('');
+  $('#bars').innerHTML = slides.map(() => '<i><b></b></i>').join('');
+  $('#bars').style.setProperty('--dur', DUR + 'ms');
+  cur = Math.min(slides.length - 1, +new URLSearchParams(location.search).get('s') || 0); paint();
+}
+function paint() {
+  document.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('on', i === cur));
+  document.querySelectorAll('.bars i').forEach((b, i) => {
+    b.className = i < cur ? 'done' : '';
+    if (i === cur) { void b.offsetWidth; b.className = 'cur'; }
+  });
+  clearTimeout(timer);
+  if (cur < slides.length - 1) timer = setTimeout(tick, DUR);
+}
+let remaining = DUR, started = 0;
+function tick() { if (!paused) go(1); }
+function go(d) { const n = cur + d; if (n < 0 || n >= slides.length) return; cur = n; paint(); }
+function replay() { cur = 0; paint(); }
+const frame = $('#frame');
+frame.addEventListener('pointerdown', () => { paused = true; frame.classList.add('paused'); clearTimeout(timer); });
+frame.addEventListener('pointerup', () => { paused = false; frame.classList.remove('paused'); if (cur < slides.length - 1) timer = setTimeout(tick, DUR / 2); });
+document.addEventListener('keydown', e => {
+  if ($('#story').classList.contains('hidden')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'Escape') location.hash = '';
+});
+$('#close').onclick = () => { location.hash = ''; };
+
+/* ---------- routing ---------- */
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  clearTimeout(timer);
+  $('#home').classList.add('hidden'); $('#tops').classList.add('hidden'); $('#story').classList.add('hidden');
+  document.body.style.overflow = '';
+  {
+    const p = PEOPLE.find(x => x.id === h);
+    if (p) { $('#story').classList.remove('hidden'); document.body.style.overflow = 'hidden'; show(p); return; }
+  }
+  if (h === 'tops') { tops(); $('#tops').classList.remove('hidden'); window.scrollTo(0, 0); return; }
+  $('#home').classList.remove('hidden');
+}
+home();
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
